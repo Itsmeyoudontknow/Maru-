@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>A little love from Maru — surprise for my girl</title>
+<style>
+  :root{
+    --bg:#fff8fb;
+    --card:#fff;
+    --accent:#f5a8c2; /* soft pink */
+    --accent-dark:#e67aa6;
+    --muted:#9b7a89;
+    --shadow: 0 8px 30px rgba(214,150,170,0.12);
+    --radius:18px;
+    --maxw:980px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background: linear-gradient(180deg, #fff8fb 0%, #fff4f8 100%);
+    color:#3c2b33;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.5;
+    padding:24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:var(--maxw);
+    margin: 12px;
+  }
+
+  header.brand{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .brand .title{
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .brand .subtitle{
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+  }
+
+  /* Pages: we'll show/hide these sections */
+  section.page{ display:none; }
+
+  /* Centered small content for password & timer */
+  .center{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    text-align:center;
+    padding:30px;
+  }
+
+  input[type="password"], input[type="text"], input[type="datetime-local"]{
+    width:100%;
+    max-width:420px;
+    padding:12px 14px;
+    border-radius:12px;
+    border:1px solid #f0d9e2;
+    background:#fff;
+    outline:none;
+    font-size:16px;
+    box-shadow:inset 0 1px 0 rgba(0,0,0,0.02);
+  }
+  button.btn{
+    padding:10px 18px;
+    border-radius:12px;
+    border:0;
+    cursor:pointer;
+    background:linear-gradient(180deg,var(--accent) , var(--accent-dark));
+    color:white;
+    font-weight:600;
+    box-shadow: 0 6px 18px rgba(230,122,150,0.18);
+  }
+  button.ghost{
+    background:transparent;
+    border:1px solid #f3d6de;
+    color:var(--accent-dark);
+  }
+
+  .hint{
+    font-size:14px;
+    color:var(--muted);
+    background:linear-gradient(90deg,#fff0f5, #fff8fb);
+    padding:12px 14px;
+    border-radius:12px;
+    border:1px dashed #f4c7d8;
+    max-width:520px;
+  }
+
+  /* Timer style */
+  .timer{
+    font-size:28px;
+    font-weight:700;
+    color:var(--accent-dark);
+    margin-top:6px;
+  }
+
+  /* Music heart button */
+  .music-btn{
+    position:fixed;
+    right:16px;
+    bottom:18px;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:999;
+    cursor:pointer;
+    box-shadow: 0 8px 24px rgba(220,140,160,0.18);
+    background:linear-gradient(180deg,#fff,#fff);
+    transition:transform .18s ease;
+  }
+  .music-btn:active{ transform:scale(.96) }
+  .music-btn .heart{
+    font-size:22px;
+    transform-origin:center;
+  }
+  .music-btn.on{
+    background:linear-gradient(180deg,var(--accent) , var(--accent-dark));
+    color:white;
+  }
+
+  /* Main content area — big note */
+  .note{
+    padding:28px;
+    max-height:65vh;
+    overflow:auto;
+    border-radius:14px;
+    background:linear-gradient(180deg,#fff,#fff4f8);
+    border:1px solid #f4d6e2;
+  }
+  .note h1{ margin:0 0 10px 0; font-size:26px; color:var(--accent-dark) }
+  .note p{ font-size:16px; color:#4a313c; white-space:pre-wrap; }
+
+  /* hearts pop-up container */
+  .hearts-layer{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    top:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:450;
+  }
+  .heart-pop{
+    position:absolute;
+    font-size:22px;
+    transform:translateY(0) scale(0.8);
+    opacity:0.95;
+    animation:rise 2400ms ease-in forwards;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) scale(0.6); opacity:1; }
+    40%{ transform:translateY(-30vh) scale(1.0); }
+    100%{ transform:translateY(-120vh) scale(1.35); opacity:0; }
+  }
+
+  /* Gallery */
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:10px;
+    margin-top:12px;
+  }
+  .gallery-item{
+    position:relative;
+    overflow:hidden;
+    border-radius:12px;
+    cursor:pointer;
+    border:1px solid #f3dbe2;
+  }
+  .gallery-item img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  .caption{
+    margin-top:8px;
+    font-size:14px;
+    color:var(--muted);
+  }
+
+  /* Lightbox modal */
+  .modal{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,0.5);
+    z-index:800;
+    padding:18px;
+  }
+  .modal .modal-card{
+    background:white;
+    border-radius:12px;
+    padding:14px;
+    max-width:920px;
+    width:100%;
+    box-shadow:0 18px 40px rgba(0,0,0,0.4);
+    display:flex;
+    gap:12px;
+    flex-direction:column;
+    align-items:center;
+  }
+  .modal img{ max-width:100%; max-height:70vh; border-radius:10px; }
+  .modal .modal-caption{ width:100%; padding:8px 10px; border-radius:8px; border:1px solid #f3d6de; background:#fff; font-size:15px; color:#4b2f3b; }
+
+  /* footer nav for moving through pages */
+  .nav-end{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:16px;
+  }
+
+  /* responsive */
+  @media(max-width:720px){
+    .note{ max-height:55vh; padding:18px; }
+    .center{ padding:18px; }
+    .brand .title{ font-size:16px }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div>
+      <div class="title">A little love from Maru 💗</div>
+      <div class="subtitle">Only for you, Emu 🙃💗— open when your heart says so.</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:13px;color:var(--muted)">Happy Birthday Eman 💗✨</div>
+    </div>
+  </header>
+
+  <!-- PASSWORD PAGE -->
+  <section id="page-password" class="page card">
+    <div class="center">
+      <div style="font-size:18px;font-weight:700">Welcome my Love ✨💗</div>
+      <div class="hint">Let's Fall in LOVE again 💗🫂</div>
+      <div style="max-width:520px;margin-top:12px">
+        <input id="passInput" type="password" placeholder="hehe👉🏻👈🏻 passward 💗" />
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button id="checkPassBtn" class="btn">Open 💗</button>
+        <button id="hintBtn" class="ghost">Hint</button>
+      </div>
+      <div id="passMsg" style="color:#b23a5a;font-weight:600;margin-top:8px;display:none"></div>
+    </div>
+  </section>
+
+  <!-- TIMER PAGE -->
+  <section id="page-timer" class="page card">
+    <div class="center">
+      <div style="font-size:20px;font-weight:700">Countdown to a very special day 🙃</div>
+      <div id="timerLine" class="timer">-- : -- : -- : --</div>
+      <div style="font-size:14px;color:var(--muted);max-width:520px">
+        I sent this early to make you wait a little — Sowwwwy 👉🏻👈🏻💗
+      </div>
+      <div class="nav-end">
+        <button id="refreshTimer" class="ghost">Refresh</button>
+      </div>
+      <div style="margin-top:10px;font-size:13px;color:var(--muted)">You won't be able to open the main note until the timer reaches 
+       - hehe 🤧✨ </div>
+       <p style="margin-top:10px;font-size:13px;color:var(--muted)"> Click Pink Heart 💗 down right corner </p>
+    </div>
+  </section>
+
+  <!-- MAIN PAGE -->
+  <section id="page-main" class="page card">
+   <div style="display:flex;flex-direction:column;gap:18px;">
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;color:var(--accent-dark)">Happy Birthday — Our Ethereal Journey ✨ </h3>
+      <div style="font-size:13px;color:var(--muted)">Too long Read it when free 😭♥</div>
+    </div>
+    <div class="note" id="noteArea">
+      <!-- demo content -->
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+      <button id="toGallery" class="btn">My World 🙃</button>
+    </div>
+  </div>
+
+  <!-- your special words box now appears BELOW -->
+  <div style="background:linear-gradient(180deg,#fff,#fff8fb);border-radius:12px;padding:12px;border:1px solid #f5d4df">
+    <div style="font-weight:700;color:var(--accent-dark)">A special note</div>
+    <div style="color:var(--muted);font-size:14px;margin-top:8px">
+      Write your special words here — or any short extra message 💗Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗
+
+
+    </div>
+  </div>
+</div>
+
+  </section>
+
+  <!-- GALLERY PAGE -->
+  <section id="page-gallery" class="page card">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700;font-size:18px;color:var(--accent-dark)">Our Moments — Gallery</div>
+        <div style="font-size:13px;color:var(--muted)">Tap to open — captions below each image</div>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- gallery items inserted by JS -->
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:space-between;margin-top:14px">
+        <button id="backToMain" class="ghost">Back to Note</button>
+        <div style="display:flex;gap:10px">
+          <button id="toEnd" class="btn">Finish & Wish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END PAGE -->
+  <section id="page-end" class="page card">
+    <div class="center">
+      <div style="font-size:20px;font-weight:700;color:var(--accent-dark)">Happy Birthday, Emu</div>
+      <div style="max-width:700px;font-size:15px;color:#5b3842;padding:14px;border-radius:12px;background:linear-gradient(180deg,#fff,#fff4f8);border:1px solid #f4d6e2">
+        <p style="margin:0 0 8px 0">
+          I hope this little surprise made you smile. You are everything to me and I wish you the happiest birthday. I love you — Maru 💗
+        </p>
+      </div>
+
+      <div style="margin-top:10px">
+        <button id="restartBtn" class="btn">Open again</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- hearts layer (for popups) -->
+<div class="hearts-layer" id="heartsLayer"></div>
+
+<!-- modal for gallery -->
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="modal-card">
+    <img id="modalImg" src="" alt="opened image" />
+    <div id="modalCaption" class="modal-caption"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="closeModal" class="ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- music audio element (user should replace src variable in script below) -->
+<audio id="bgMusic" loop></audio>
+
+<!-- music toggle heart -->
+<div id="musicBtn" class="music-btn" title="Play / Pause music">
+  <div class="heart">💗</div>
+</div>
+
+<script>
+/* =========================
+   USER: CHANGE THESE VALUES
+   =========================
+   - SECRET_PASSWORD: the code she must enter (string)
+   - HINT_TEXT: hint shown when hint button pressed
+   - BIRTHDAY_ISO: the date/time when timer hits zero (ISO format 'YYYY-MM-DDTHH:MM:SS' or just 'YYYY-MM-DD')
+   - NOTE_TEXT: put your long note here (can be multiline using \n\n for paragraphs)
+   - GALLERY_IMAGES: array of {src: 'path-or-url', caption:'caption text'}
+   - MUSIC_SRC: path or URL to your mp3 (relative file if you put the mp3 next to index.html)
+   =========================
+*/
+const SECRET_PASSWORD = "4444";          // <-- change password here
+const HINT_TEXT = "Our every night word jana 😭♥"; // <-- change hint text here
+const BIRTHDAY_ISO = "2024-12-06T09:00:00"; // <-- change to the exact birthday datetime (local) you want
+const NOTE_TEXT = `My dearest Emu,\n\nHappy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! \n\n This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗My dearest Emu,
+
+Happy Birthday! This is a small place where I try to put everything I feel for you. You mean the world to me. I wrote pages and pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.
+
+(Keep writing here — this area allows a very long message and will scroll.)
+
+Love, Maru 💗pages but here is a short demo paragraph — replace this with your long note in the JS variable NOTE_TEXT.\n\n(Keep writing here — this area allows a very long message and will scroll.)\n\nLove, Maru 💗`; 
+const GALLERY_IMAGES = [
+  // Example placeholders: replace "images/..." with your actual image filenames or URLs
+  { src: "confession.jpeg", caption: "Bestest Day 🙃💗" },
+  { src: "53.jpeg", caption: "Ap ki Dua 😭💗" },
+  { src: "72.jpeg", caption: "Love You tooo 😭♡" },
+  { src: "27.jpeg", caption: "This 😭🤌🏻💗" },
+  { src: "63.jpeg", caption: "Who Fall FIRST? 🙃💗 " },
+  { src: "64.jpeg", caption: "The Actual Confession ✨🙃" },
+  { src: "65.jpeg", caption: "Janan 💗🤌🏻" },
+  { src: "67.jpeg", caption: "This Girlll 😭😭😭" },
+  { src: "8.jpeg", caption: "Late-night chat screenshot" },
+  { src: "11.jpeg", caption: "Coffee time together" },
+  { src: "10.jpeg", caption: "Late-night chat screenshot" },
+  { src: "12.jpeg", caption: "That day at the park" },
+  { src: "13.jpeg", caption: "Late-night chat screenshot" },
+  { src: "14.jpeg", caption: "Coffee time together" },
+  { src: "15.jpeg", caption: "That day at the park" },
+  { src: "16.jpeg", caption: "Late-night chat screenshot" },
+  { src: "17.jpeg", caption: "Coffee time together" },
+  { src: "18.jpeg", caption: "Late-night chat screenshot" },
+  { src: "19.jpeg", caption: "Coffee time together" },
+  { src: "20.jpeg", caption: "That day at the park" },
+  { src: "21.jpeg", caption: "Late-night chat screenshot" },
+  { src: "22.jpeg", caption: "Coffee time together" },
+  { src: "23.jpeg", caption: "That day at the park" },
+  { src: "24.jpeg", caption: "Late-night chat screenshot" },
+  { src: "25.jpeg", caption: "Coffee time together" },
+  { src: "26.jpeg", caption: "Late-night chat screenshot" },
+  { src: "28.jpeg", caption: "That day at the park" },
+  { src: "29.jpeg", caption: "Late-night chat screenshot" },
+  { src: "30.jpeg", caption: "Coffee time together" },
+  { src: "31.jpeg", caption: "That day at the park" },
+  { src: "32.jpeg", caption: "Late-night chat screenshot" },
+  { src: "33.jpeg", caption: "Coffee time together" },
+  { src: "34.jpeg", caption: "Late-night chat screenshot" },
+  { src: "35.jpeg", caption: "Coffee time together" },
+  { src: "36.jpeg", caption: "That day at the park" },
+  { src: "37.jpeg", caption: "Late-night chat screenshot" },
+  { src: "39.jpeg", caption: "Coffee time together" },
+  { src: "40.jpeg", caption: "That day at the park" },
+  { src: "41.jpeg", caption: "Late-night chat screenshot" },
+  { src: "42.jpeg", caption: "Coffee time together" },
+  { src: "43.jpeg", caption: "Late-night chat screenshot" },
+  { src: "44.jpeg", caption: "Coffee time together" },
+  { src: "45.jpeg", caption: "That day at the park" },
+  { src: "46.jpeg", caption: "Late-night chat screenshot" },
+  { src: "47.jpeg", caption: "Coffee time together" },
+  { src: "48.jpeg", caption: "That day at the park" },
+  { src: "50.jpeg", caption: "Late-night chat screenshot" },
+  { src: "51.jpeg", caption: "Coffee time together" },
+  { src: "52.jpeg", caption: "Late-night chat screenshot" },
+  { src: "53.jpeg", caption: "Coffee time together" },
+  { src: "54.jpeg", caption: "That day at the park" },
+  { src: "55.jpeg", caption: "Late-night chat screenshot" },
+  { src: "56.jpeg", caption: "Coffee time together" },
+  { src: "57.jpeg", caption: "That day at the park" },
+  { src: "58.jpeg", caption: "Late-night chat screenshot" },
+  { src: "59.jpeg", caption: "Coffee time together" },
+  
+];
+const MUSIC_SRC = "mysong.mp3"; // <-- put your mp3 file name here (or a URL)
+
+/* ================
+   End of user edits
+   ================ */
+
+/* Page elements */
+const pages = {
+  password: document.getElementById('page-password'),
+  timer: document.getElementById('page-timer'),
+  main: document.getElementById('page-main'),
+  gallery: document.getElementById('page-gallery'),
+  end: document.getElementById('page-end')
+};
+const passInput = document.getElementById('passInput');
+const checkPassBtn = document.getElementById('checkPassBtn');
+const hintBtn = document.getElementById('hintBtn');
+const passMsg = document.getElementById('passMsg');
+const timerLine = document.getElementById('timerLine');
+const refreshTimer = document.getElementById('refreshTimer');
+
+const noteArea = document.getElementById('noteArea');
+const toGallery = document.getElementById('toGallery');
+const backToMain = document.getElementById('backToMain');
+const toEnd = document.getElementById('toEnd');
+const restartBtn = document.getElementById('restartBtn');
+
+const galleryGrid = document.getElementById('galleryGrid');
+const modal = document.getElementById('modal');
+const modalImg = document.getElementById('modalImg');
+const modalCaption = document.getElementById('modalCaption');
+const closeModal = document.getElementById('closeModal');
+
+const musicBtn = document.getElementById('musicBtn');
+const bgMusic = document.getElementById('bgMusic');
+
+const heartsLayer = document.getElementById('heartsLayer');
+
+/* initial setup */
+bgMusic.src = MUSIC_SRC; // set music source
+
+let unlockedByPassword = false;
+let timerFinished = false;
+
+/* show a page and hide others */
+function showPage(name){
+  for(const k in pages) pages[k].style.display = 'none';
+  pages[name].style.display = 'block';
+}
+
+/* password flow */
+checkPassBtn.addEventListener('click', tryPassword);
+passInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') tryPassword(); });
+hintBtn.addEventListener('click', ()=> {
+  passMsg.style.display = 'block';
+  passMsg.textContent = "Hint: " + HINT_TEXT;
+  setTimeout(()=>{ passMsg.style.display = 'none'; }, 6000);
+});
+
+function tryPassword(){
+  const val = passInput.value.trim();
+  if(val === SECRET_PASSWORD){
+    unlockedByPassword = true;
+    passMsg.style.display = 'block';
+    passMsg.style.color = '#2e7a5e';
+    passMsg.textContent = "Code accepted. Opening the countdown...";
+    setTimeout(()=>{ passMsg.style.display='none'; showPage('timer'); startTimer(); }, 900);
+  } else {
+    passMsg.style.display = 'block';
+    passMsg.style.color = '#b23a5a';
+    passMsg.textContent = "Bataya tha mane 😭. Try again ♥";
+    passInput.value = '';
+  }
+}
+
+/* Timer logic */
+let timerInterval = null;
+function startTimer(){
+  updateTimer(); // run once immediately
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer(){
+  const now = new Date();
+  const target = new Date(BIRTHDAY_ISO);
+  const diff = target - now;
+  if(diff <= 0){
+    timerFinished = true;
+    timerLine.textContent = "00 : 00 : 00 : 00";
+    clearInterval(timerInterval);
+    // allow enter to main page
+    setTimeout(()=>{ showPage('main'); populateMain(); }, 800);
+    return;
+  }
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+  const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+  const secs = Math.floor((diff % (1000*60)) / 1000);
+  timerLine.textContent = `${pad(days)} : ${pad(hours)} : ${pad(mins)} : ${pad(secs)}`;
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+refreshTimer.addEventListener('click', ()=> updateTimer());
+
+/* MAIN: populate the note content */
+function populateMain(){
+  // Block direct access: check both password and timer:
+  if(!unlockedByPassword || !timerFinished){
+    // If password was entered but timer not finished, show timer instead
+    if(unlockedByPassword && !timerFinished) { showPage('timer'); }
+    else showPage('password');
+    return;
+  }
+  showPage('main');
+  noteArea.innerHTML = '';
+  // insert NOTE_TEXT paragraphs
+  const parts = NOTE_TEXT.split(/\n{2,}/);
+  for(const p of parts){
+    const el = document.createElement('p');
+    el.textContent = p.trim();
+    noteArea.appendChild(el);
+  }
+}
+
+/* Heart pops while scrolling the note: */
+let lastScroll = 0;
+noteArea.addEventListener('scroll', ()=> {
+  const st = noteArea.scrollTop;
+  // Throttle: spawn hearts every ~150px scrolled
+  if(Math.abs(st - lastScroll) > 120){
+    spawnHearts(3);
+    lastScroll = st;
+  }
+});
+
+function spawnHearts(n=1){
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div');
+    el.className = 'heart-pop';
+    el.style.left = Math.random()*90 + '%';
+    el.style.fontSize = (12 + Math.random()*28) + 'px';
+    el.style.color = ['#f67aa3','#f9b0c9','#e95f8d'][Math.floor(Math.random()*3)];
+    el.textContent = '💗✨';
+    heartsLayer.appendChild(el);
+    // remove after animation
+    setTimeout(()=> el.remove(), 3000 + Math.random()*800);
+  }
+}
+
+/* Gallery populate */
+function populateGallery(){
+  // check unlock
+  if(!unlockedByPassword || !timerFinished){
+    if(unlockedByPassword && !timerFinished) showPage('timer'); else showPage('password');
+    return;
+  }
+  galleryGrid.innerHTML = '';
+  GALLERY_IMAGES.forEach((g, idx)=>{
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    item.dataset.idx = idx;
+    const img = document.createElement('img');
+    img.src = g.src;
+    img.alt = g.caption || ('Photo ' + (idx+1));
+    item.appendChild(img);
+    const cap = document.createElement('div');
+    cap.className = 'caption';
+    cap.textContent = g.caption || '';
+    const wrapper = document.createElement('div');
+    wrapper.appendChild(item);
+    wrapper.appendChild(cap);
+    galleryGrid.appendChild(wrapper);
+
+    // click to open modal
+    item.addEventListener('click', ()=> openModal(idx));
+  });
+}
+
+/* modal open */
+function openModal(idx){
+  const g = GALLERY_IMAGES[idx];
+  modalImg.src = g.src;
+  modalCaption.textContent = g.caption || '';
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden', 'false');
+}
+closeModal.addEventListener('click', closeTheModal);
+modal.addEventListener('click', (e)=>{ if(e.target === modal) closeTheModal(); });
+function closeTheModal(){
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden','true');
+}
+
+/* Navigation buttons */
+toGallery.addEventListener('click', ()=> {
+  if(!unlockedByPassword || !timerFinished){ populateMain(); return; }
+  populateGallery();
+  showPage('gallery');
+});
+backToMain.addEventListener('click', ()=> populateMain());
+toEnd.addEventListener('click', ()=> {
+  if(!unlockedByPassword || !timerFinished) { populateGallery(); return; }
+  showPage('end');
+});
+restartBtn.addEventListener('click', ()=> {
+  // allow re-start sequence: return to password page and clear input
+  passInput.value = '';
+  unlockedByPassword = false;
+  timerFinished = false;
+  showPage('password');
+});
+
+/* Music play/pause toggling */
+let musicPlaying = false;
+musicBtn.addEventListener('click', toggleMusic);
+bgMusic.addEventListener('ended', ()=> { musicPlaying=false; musicBtn.classList.remove('on'); });
+
+function toggleMusic(){
+  if(!bgMusic.src) {
+    alert('No audio source set. Edit MUSIC_SRC in the script at top of the file.');
+    return;
+  }
+  if(musicPlaying){
+    bgMusic.pause();
+    musicPlaying = false;
+    musicBtn.classList.remove('on');
+  } else {
+    bgMusic.play().catch(()=> {
+      // some browsers block autoplay; visually set on and user can play manually
+      musicPlaying = !bgMusic.paused;
+      musicBtn.classList.toggle('on', musicPlaying);
+    });
+    musicPlaying = true;
+    musicBtn.classList.add('on');
+  }
+}
+
+/* Prevent direct page access via URL hash: we simply keep single page app — show password first */
+showPage('password');
+
+/* After loading, check whether timer has already passed (for demo) */
+(function checkInitialTimerState(){
+  const now = new Date();
+  if(new Date(BIRTHDAY_ISO) - now <= 0){
+    // timer already passed — set flags so that after correct password she can go straight to main
+    timerFinished = true;
+  }
+})();
+
+/* small accessibility: allow keyboard ESC to close modal */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape' && modal.style.display === 'flex') closeTheModal();
+});
+
+/* END */
+</script>
+</body>
+</html>
